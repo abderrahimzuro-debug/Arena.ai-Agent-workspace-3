@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Build output
+dist/
+build/
+.next/
+out/
+coverage/
+
+# Environment & secrets — never commit real credentials
+.env
+.env.local
+.env.*.local
+*.pem
+*token*.json
+data/tokens.json
+data/payloads.json
+
+# Runtime data (bridge queue / token store)
+data/
+mcp-server/data/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Chrome extension packaging
+chrome-extension/*.zip
+*.crx
+
+# Canva app build artifacts
+canva-app/dist/
+canva-app/dist-test/
+canva-app/.rsbuild/
