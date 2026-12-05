@@ -12,44 +12,47 @@ import type { ArenaPayload, PayloadStatus, QueuedPayload } from "@arena-canva/sh
 export class PayloadStore {
   private items = new Map<string, QueuedPayload>();
   private loaded = false;
+  private loadPromise: Promise<void> | null = null;
+  private writes: Promise<void> = Promise.resolve();
 
   constructor(private readonly filePath?: string) {}
 
   private async load(): Promise<void> {
-    if (this.loaded || !this.filePath) {
-      this.loaded = true;
-      return;
-    }
-    this.loaded = true;
-    try {
-      const raw = await fs.promises.readFile(this.filePath, "utf-8");
-      const parsed = JSON.parse(raw) as QueuedPayload[];
-      if (Array.isArray(parsed)) {
-        for (const item of parsed) {
-          if (item?.payload?.id) this.items.set(item.payload.id, item);
+    if (this.loaded) return;
+    if (this.loadPromise) return this.loadPromise;
+    this.loadPromise = (async () => {
+      if (this.filePath) {
+        try {
+          const parsed = JSON.parse(await fs.promises.readFile(this.filePath, "utf-8")) as QueuedPayload[];
+          if (!Array.isArray(parsed)) throw new Error("Invalid payload store");
+          for (const item of parsed) if (item?.payload?.id) this.items.set(item.payload.id, item);
+        } catch (err) {
+          if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
         }
       }
-    } catch {
-      /* لا ملف بعد — بداية طبيعية */
-    }
+      this.loaded = true;
+    })();
+    try { await this.loadPromise; } finally { this.loadPromise = null; }
   }
 
   private async persist(): Promise<void> {
     if (!this.filePath) return;
-    try {
-      await fs.promises.mkdir(path.dirname(this.filePath), { recursive: true });
-      const tmp = `${this.filePath}.tmp`;
-      await fs.promises.writeFile(tmp, JSON.stringify([...this.items.values()], null, 2), "utf-8");
-      await fs.promises.rename(tmp, this.filePath);
-    } catch {
-      /* التخزين الدائم تحسين اختياري — لا تُفشل الطلب بسببه */
-    }
+    const filePath = this.filePath;
+    const snapshot = JSON.stringify([...this.items.values()], null, 2);
+    const write = this.writes.catch(() => {}).then(async () => {
+      await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
+      const tmp = `${filePath}.tmp`;
+      await fs.promises.writeFile(tmp, snapshot, { encoding: "utf-8", mode: 0o600 });
+      await fs.promises.rename(tmp, filePath);
+    });
+    this.writes = write;
+    await write;
   }
 
   async add(payload: ArenaPayload): Promise<QueuedPayload> {
     await this.load();
     const existing = this.items.get(payload.id);
-    if (existing) return existing;
+    if (existing) { await this.persist(); return existing; }
     const now = new Date().toISOString();
     const queued: QueuedPayload = {
       payload,

@@ -128,6 +128,20 @@ describe("Bridge origin and WebSocket protection", () => {
       assert.equal(badOrigin.headers.get("access-control-allow-origin"), null);
       const goodOrigin = await fetch(`${base}/health`, { headers: { Origin: "https://www.canva.com" } });
       assert.equal(goodOrigin.headers.get("access-control-allow-origin"), "https://www.canva.com");
+      const forbidden = await fetch(`${base}/mcp`, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: "{}" });
+      assert.equal(forbidden.status, 401);
+      const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
+      const { StreamableHTTPClientTransport } = await import("@modelcontextprotocol/sdk/client/streamableHttp.js");
+      const client = new Client({ name: "remote-test", version: "1.0.0" });
+      const transport = new StreamableHTTPClientTransport(new URL(`${base}/mcp`), { requestInit: { headers: { Authorization: "Bearer test-secret" } } });
+      await client.connect(transport);
+      const tools = await client.listTools();
+      assert.ok(tools.tools.some((tool) => tool.name === "arena_enqueue_payload"));
+      const call = await client.callTool({ name: "arena_enqueue_payload", arguments: { payload: { kind: "text", text: "remote" } } });
+      assert.notEqual(call.isError, true);
+      const response = await fetch(`${base}/api/payloads?status=pending`, { headers: { "x-bridge-token": "test-secret" } });
+      assert.equal(((await response.json()) as { items: unknown[] }).items.length, 1);
+      await client.close();
       const connect = (options: { origin: string; headers?: Record<string, string> }) => new Promise<boolean>((resolve) => {
         const ws = new WebSocket(base.replace("http:", "ws:") + "/ws", options);
         ws.once("open", () => { ws.close(); resolve(true); });

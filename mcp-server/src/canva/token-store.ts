@@ -79,7 +79,7 @@ export class TokenStore {
     const current = await this.load();
     if (!current) {
       throw new Error(
-        "غير متصل بـ Canva بعد. افتح http://localhost:8787/oauth/canva/start لإتمام OAuth، " +
+        "غير متصل بـ Canva بعد. افتح /oauth/canva/start على عنوان الجسر لإتمام OAuth، " +
           "أو استخدم أداة canva_get_auth_url ثم canva_exchange_code.",
       );
     }

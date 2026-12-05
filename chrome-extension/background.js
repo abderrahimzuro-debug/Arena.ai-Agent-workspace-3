@@ -144,6 +144,8 @@ function setupContextMenus() {
   });
 }
 
+chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" }).catch(() => {});
+
 chrome.runtime.onInstalled.addListener(() => {
   setupContextMenus();
   chrome.alarms.create(FLUSH_ALARM, { periodInMinutes: 1 });
@@ -191,6 +193,11 @@ if (chrome.commands && chrome.commands.onCommand) {
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   (async () => {
     try {
+      // Content scripts may enqueue payloads, but must never read settings or tokens.
+      if (_sender.tab && message?.type !== "SEND_PAYLOAD") {
+        sendResponse({ ok: false, error: "غير مصرح لهذا السياق" });
+        return;
+      }
       if (!message || typeof message.type !== "string") {
         sendResponse({ ok: false, error: "رسالة غير معروفة" });
         return;

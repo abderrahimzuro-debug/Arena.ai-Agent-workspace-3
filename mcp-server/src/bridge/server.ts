@@ -1,8 +1,11 @@
 import crypto from "node:crypto";
 import type { Server } from "node:http";
+import "express-async-errors";
 import cors from "cors";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { WebSocketServer, type WebSocket } from "ws";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { createMcpServer } from "../mcp/server.js";
 import {
   payloadToSvg,
   validateArenaPayload,
@@ -28,6 +31,10 @@ interface PendingOAuth {
   verifier: string;
   redirectUri: string;
   expiresAt: number;
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
 function htmlPage(title: string, body: string): string {
@@ -69,15 +76,24 @@ export function createBridgeServer(deps: BridgeDeps): {
     }
   };
   app.use(cors({ origin: (origin, cb) => cb(null, originAllowed(origin)) }));
+  app.use((req, res, next) => {
+    if (!originAllowed(req.header("origin"))) {
+      res.status(403).json({ ok: false, error: "Origin not allowed" });
+      return;
+    }
+    next();
+  });
   app.use(express.json({ limit: "25mb" }));
 
   // حماية اختيارية بالرمز — عند تعيين BRIDGE_TOKEN يجب إرساله كـ x-bridge-token
   // (يُعفى مسار OAuth callback لأنه تحويل من متصفح Canva بدون ترويسات مخصصة).
   app.use((req: Request, res: Response, next: NextFunction) => {
     if (!config.bridge.token) return next();
-    if (req.path.startsWith("/oauth/canva/callback")) return next();
+    if (req.path === "/oauth/canva/callback") return next();
     if (req.path === "/health") return next();
-    const provided = req.header("x-bridge-token") ?? req.query["token"];
+    const authorization = req.header("authorization");
+    const bearer = authorization?.startsWith("Bearer ") ? authorization.slice(7) : undefined;
+    const provided = req.header("x-bridge-token") ?? bearer ?? (req.path === "/oauth/canva/start" ? req.query["token"] : undefined);
     if (provided === config.bridge.token) return next();
     res.status(401).json({ ok: false, error: "bridge token مطلوب أو غير صحيح (x-bridge-token)" });
   });
@@ -267,6 +283,8 @@ export function createBridgeServer(deps: BridgeDeps): {
   });
 
   app.get("/oauth/canva/start", (req, res) => {
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Cache-Control", "no-store");
     if (!config.canva.clientId || !config.canva.clientSecret) {
       res.status(503).send(
         htmlPage(
@@ -302,7 +320,7 @@ export function createBridgeServer(deps: BridgeDeps): {
     const pending = pendingOAuth.get(state);
     pendingOAuth.delete(state);
     if (oauthError) {
-      res.status(400).send(htmlPage("فشل التفويض", `<h1>رفض Canva التفويض</h1><p><code>${oauthError}</code></p>`));
+      res.status(400).send(htmlPage("فشل التفويض", `<h1>رفض Canva التفويض</h1><p><code>${escapeHtml(oauthError)}</code></p>`));
       return;
     }
     if (!code || !pending || pending.expiresAt < Date.now()) {
@@ -334,9 +352,25 @@ export function createBridgeServer(deps: BridgeDeps): {
     } catch (err) {
       logger.error("[bridge] فشل تبادل OAuth:", err);
       res.status(502).send(
-        htmlPage("خطأ OAuth", `<h1>فشل تبادل الرمز</h1><pre>${err instanceof Error ? err.message : String(err)}</pre>`),
+        htmlPage("خطأ OAuth", `<h1>فشل تبادل الرمز</h1><pre>${escapeHtml(err instanceof Error ? err.message : String(err))}</pre>`),
       );
     }
+  });
+
+  // Stateless Streamable HTTP uses the same stores as the bridge. A new MCP
+  // server per request avoids session affinity, while long-lived streams are not supported.
+  app.post("/mcp", async (req, res) => {
+    const server = createMcpServer({ config, payloadStore, tokenStore, canvaClient });
+    const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+    res.on("close", () => { void transport.close(); void server.close(); });
+    await server.connect(transport);
+    await transport.handleRequest(req, res, req.body);
+  });
+  app.all("/mcp", (_req, res) => res.status(405).json({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed" }, id: null }));
+
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    logger.error("[bridge] request failed", err);
+    res.status(500).json({ ok: false, error: "فشل الخادم أو التخزين الدائم" });
   });
 
   // 404 JSON موحد

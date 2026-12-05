@@ -22,6 +22,7 @@ import {
   fetchPendingPayloads,
   loadBridgeSettings,
   saveBridgeSettings,
+  validateBridgeUrl,
   type BridgeSettings,
 } from "./lib/bridge.js";
 import {
@@ -77,7 +78,7 @@ export function App() {
     } catch (err) {
       setConnected(false);
       setHealthText(
-        `تعذّر الاتصال بالجسر على ${current.url}. شغّل: npm run dev:bridge — (${err instanceof Error ? err.message : String(err)})`,
+        `تعذّر الاتصال بالجسر على ${current.url}. تحقّق من العنوان والرمز والخادم — (${err instanceof Error ? err.message : String(err)})`,
       );
       setPayloads([]);
     } finally {
@@ -99,7 +100,13 @@ export function App() {
   }, [autoRefresh, refresh]);
 
   const handleConnect = () => {
-    const clean: BridgeSettings = { ...settings, url: settings.url.replace(/\/+$/, "") };
+    let clean: BridgeSettings;
+    try {
+      clean = { ...settings, url: validateBridgeUrl(settings.url.trim()) };
+    } catch (err) {
+      setNotice({ tone: "critical", text: err instanceof Error ? err.message : String(err) });
+      return;
+    }
     setSettings(clean);
     saveBridgeSettings(clean);
     void refresh(clean);
