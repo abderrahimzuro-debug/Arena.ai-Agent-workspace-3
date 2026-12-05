@@ -65,7 +65,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       scopes,
     },
     bridge: {
-      port: Number(env["BRIDGE_PORT"] ?? 8787),
+      port: Number(env["PORT"] ?? env["BRIDGE_PORT"] ?? 8787),
       host: env["BRIDGE_HOST"] ?? "127.0.0.1",
       token: env["BRIDGE_TOKEN"] ?? "",
       allowedOrigins: (env["BRIDGE_ALLOWED_ORIGINS"] ?? "")
@@ -86,3 +86,16 @@ export function repoRoot(): string {
 }
 
 // ملحوظة: تحميل ملفات .env يتم في index.ts (loadEnvFiles) قبل استدعاء loadConfig.
+
+/** Refuse accidental public exposure without an independently generated secret. */
+export function validateBridgeDeployment(config: AppConfig): void {
+  const local = ["127.0.0.1", "localhost", "::1"].includes(config.bridge.host);
+  if (!Number.isInteger(config.bridge.port) || config.bridge.port < 1 || config.bridge.port > 65535) {
+    throw new Error("PORT/BRIDGE_PORT must be a valid TCP port");
+  }
+  if (!local) {
+    if (config.bridge.token.length < 32) throw new Error("A BRIDGE_TOKEN of at least 32 characters is required for a non-loopback host");
+    const redirect = new URL(config.canva.redirectUri);
+    if (redirect.protocol !== "https:") throw new Error("A public deployment requires an HTTPS CANVA_REDIRECT_URI");
+  }
+}

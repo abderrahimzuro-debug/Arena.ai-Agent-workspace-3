@@ -53,6 +53,8 @@ async function testConnection(settings) {
     if (settings.bridgeToken) headers["x-bridge-token"] = settings.bridgeToken;
     const res = await fetch(settings.bridgeUrl.replace(/\/+$/, "") + "/health", { headers: headers });
     if (!res.ok) throw new Error("رد الجسر بـ HTTP " + res.status);
+    const auth = await fetch(settings.bridgeUrl.replace(/\/+$/, "") + "/api/payloads?limit=1", { headers: headers });
+    if (!auth.ok) throw new Error("فشل التحقق من الرمز: HTTP " + auth.status);
     const body = await res.json();
     const pending = body.payloads && typeof body.payloads.pending === "number" ? body.payloads.pending : "?";
     setHealth(
@@ -65,7 +67,7 @@ async function testConnection(settings) {
   } catch (err) {
     setHealth(
       "bad",
-      "تعذّر الاتصال بالجسر. شغّله بأمر npm run dev:bridge ثم جرّب مجدداً. (" +
+      "تعذّر الاتصال بالجسر. تحقّق من العنوان والإذن وحالة الخادم. (" +
         (err instanceof Error ? err.message : String(err)) + ")",
     );
     return false;
@@ -82,10 +84,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     const bridgeToken = $("bridge-token").value.trim();
     let saved = { bridgeUrl: bridgeUrl, bridgeToken: bridgeToken };
     try {
+      const url = new URL(bridgeUrl);
+      const local = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
+      if ((url.protocol !== "https:" && !local) || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+        throw new Error("استخدم عنوان HTTPS أصلياً فقط، أو HTTP محلياً للتطوير.");
+      }
+      if (url.protocol === "https:") {
+        const granted = await chrome.permissions.request({ origins: ["https://" + url.hostname + "/*"] });
+        if (!granted) throw new Error("يجب السماح للإضافة بالاتصال بعنوان الجسر.");
+      }
       const res = await runtimeSend({ type: "SET_SETTINGS", settings: saved });
       if (res && res.settings) saved = res.settings;
     } catch (err) {
-      $("health-text").textContent = "فشل حفظ الإعدادات: " + (err instanceof Error ? err.message : String(err));
+      $("health-text").textContent = "فشل حفظ الإعدادات أو منح الإذن: " + (err instanceof Error ? err.message : String(err));
       return;
     }
     $("bridge-url").value = saved.bridgeUrl;

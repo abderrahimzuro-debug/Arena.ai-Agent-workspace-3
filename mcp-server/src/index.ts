@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import dotenv from "dotenv";
-import { loadConfig, repoRoot } from "./config.js";
+import { loadConfig, repoRoot, validateBridgeDeployment } from "./config.js";
 import { CanvaClient } from "./canva/client.js";
 import { TokenStore } from "./canva/token-store.js";
 import { PayloadStore } from "./payload-store.js";
@@ -73,6 +73,7 @@ async function main(): Promise<void> {
   let mcpServer: ReturnType<typeof createMcpServer> | null = null;
 
   if (mode === "http" || mode === "both") {
+    validateBridgeDeployment(config);
     const bridge = createBridgeServer({
       config,
       payloadStore,

@@ -158,46 +158,11 @@
 
   // ── الإرسال ────────────────────────────────────────────────────────────────
 
-  async function getBridgeSettings() {
-    try {
-      const result = await chrome.storage.local.get("arenaCanvaSettings");
-      const saved = (result && result.arenaCanvaSettings) || {};
-      return {
-        bridgeUrl: String(saved.bridgeUrl || "http://localhost:8787").replace(/\/+$/, ""),
-        bridgeToken: String(saved.bridgeToken || ""),
-      };
-    } catch {
-      return { bridgeUrl: "http://localhost:8787", bridgeToken: "" };
-    }
-  }
-
-  async function sendDirect(payload) {
-    const settings = await getBridgeSettings();
-    const headers = { "Content-Type": "application/json" };
-    if (settings.bridgeToken) headers["x-bridge-token"] = settings.bridgeToken;
-    const res = await fetch(settings.bridgeUrl + "/api/payloads", {
-      method: "POST",
-      headers: headers,
-      body: JSON.stringify({ version: 1, payload: payload }),
-    });
-    if (!res.ok) throw new Error("Bridge رد بـ " + res.status);
-    return res.json();
-  }
-
   async function sendPayload(payload) {
-    // المسار الأساسي: Background بقائمة إعادة المحاولة الدائمة.
-    try {
-      const response = await chrome.runtime.sendMessage({
-        type: "SEND_PAYLOAD",
-        payload: payload,
-      });
-      if (response && response.ok) return response;
-      throw new Error((response && response.error) || "فشل غير معروف من الخلفية");
-    } catch (err) {
-      // احتياطي: إرسال مباشر (host_permissions تسمح بالاتصال بـ localhost)
-      console.warn("[ArenaCanva] فشل مسار الخلفية، محاولة مباشرة:", err);
-      return sendDirect(payload);
-    }
+    // Always use the service worker: it owns the persistent retry queue.
+    const response = await chrome.runtime.sendMessage({ type: "SEND_PAYLOAD", payload });
+    if (!response || !response.ok) throw new Error((response && response.error) || "تعذّر حفظ الحمولة في قائمة الانتظار");
+    return response;
   }
 
   async function sendItems(items) {

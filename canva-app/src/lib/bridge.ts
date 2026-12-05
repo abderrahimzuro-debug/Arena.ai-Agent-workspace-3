@@ -12,8 +12,8 @@ export interface BridgeSettings {
 const STORAGE_KEY = "arenaCanvaBridgeSettings";
 
 function envDefault(): string {
-  const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
-  return env["VITE_BRIDGE_URL"] || env["PUBLIC_BRIDGE_URL"] || "http://localhost:8787";
+  // The public URL is entered by the user in the app; secrets are never bundled.
+  return "http://localhost:8787";
 }
 
 export function loadBridgeSettings(): BridgeSettings {
@@ -40,7 +40,17 @@ export function saveBridgeSettings(settings: BridgeSettings): void {
   }
 }
 
+export function validateBridgeUrl(value: string): string {
+  const url = new URL(value);
+  const local = url.protocol === "http:" && (url.hostname === "localhost" || url.hostname === "127.0.0.1");
+  if ((url.protocol !== "https:" && !local) || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+    throw new Error("استخدم عنوان HTTPS أصلياً للجسر أو HTTP محلياً للتطوير");
+  }
+  return url.origin;
+}
+
 function headers(settings: BridgeSettings): Record<string, string> {
+  validateBridgeUrl(settings.url);
   const h: Record<string, string> = { "Content-Type": "application/json" };
   if (settings.token) h["x-bridge-token"] = settings.token;
   return h;

@@ -1,0 +1,16 @@
+services:
+  bridge:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BRIDGE_HOST: 0.0.0.0
+      PORT: 8787
+      TOKEN_STORE_PATH: /data/tokens.json
+      PAYLOAD_STORE_PATH: /data/payloads.json
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - bridge-data:/data
+volumes:
+  bridge-data:
