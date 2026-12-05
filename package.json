@@ -1,0 +1,26 @@
+{
+  "name": "arena-canva-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Arena.ai <-> Canva bridge: MCP server (Canva Connect API), Chrome extension, Canva App, shared types + retry queue",
+  "workspaces": [
+    "shared",
+    "mcp-server",
+    "canva-app",
+    "chrome-extension"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build -w @arena-canva/shared && npm run build -w @arena-canva/mcp-server && npm run build -w @arena-canva/canva-app",
+    "build:shared": "npm run build -w @arena-canva/shared",
+    "build:mcp": "npm run build -w @arena-canva/mcp-server",
+    "build:canva-app": "npm run build -w @arena-canva/canva-app",
+    "test": "npm run build:shared && npm test -w @arena-canva/shared && npm run build:mcp && npm test -w @arena-canva/mcp-server && npm test -w @arena-canva/chrome-extension && npm test -w @arena-canva/canva-app",
+    "typecheck": "npm run build:shared && npm run typecheck -w @arena-canva/mcp-server && npm run typecheck -w @arena-canva/canva-app",
+    "dev:bridge": "npm run build:shared && npm run dev -w @arena-canva/mcp-server",
+    "dev:mcp": "npm run build:shared && npm run build:mcp && npm run start:stdio -w @arena-canva/mcp-server",
+    "dev:canva-app": "npm run build:shared && npm run dev -w @arena-canva/canva-app"
+  }
+}

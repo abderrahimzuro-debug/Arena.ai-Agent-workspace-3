@@ -1,0 +1,29 @@
+{
+  "name": "@arena-canva/canva-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Canva App (Apps SDK, React/TypeScript) that receives Arena payloads from the local bridge and inserts them into the design canvas",
+  "type": "module",
+  "scripts": {
+    "dev": "canva-app-scripts dev",
+    "build": "canva-app-scripts build",
+    "start": "canva-app-scripts dev",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run typecheck && tsc -p tsconfig.test.json && node --test \"dist-test/lib/__tests__/*.test.js\""
+  },
+  "dependencies": {
+    "@arena-canva/shared": "*",
+    "@canva/app-ui-kit": "^5.16.2",
+    "@canva/asset": "^2.4.0",
+    "@canva/design": "^3.0.0",
+    "@canva/error": "^2.2.2",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@canva/app-scripts": "^1.2.1",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "typescript": "^5.9.3"
+  }
+}

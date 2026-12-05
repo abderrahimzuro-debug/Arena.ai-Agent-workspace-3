@@ -1,0 +1,67 @@
+* { box-sizing: border-box; }
+body {
+  width: 360px;
+  margin: 0;
+  padding: 14px;
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  font-size: 13px;
+  color: #111827;
+  background: #f9fafb;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+header h1 { font-size: 16px; margin: 0; }
+.sub { margin: 2px 0 0; color: #6b7280; font-size: 12px; }
+.dot {
+  margin-inline-start: auto;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #9ca3af; flex: none;
+}
+.dot-ok { background: #059669; }
+.dot-bad { background: #dc2626; }
+.card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+label { display: block; margin: 8px 0 4px; font-weight: 600; font-size: 12px; }
+input[type="url"], input[type="password"] {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-family: inherit;
+}
+.row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.row.between { justify-content: space-between; align-items: center; margin-top: 0; }
+button {
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12.5px;
+}
+button.primary { background: #7d2ae8; color: #fff; border-color: #7d2ae8; }
+button:disabled { opacity: 0.5; cursor: default; }
+.muted { color: #6b7280; font-size: 12px; line-height: 1.7; }
+.steps h2 { font-size: 13px; margin: 0 0 6px; }
+.steps ol { margin: 0; padding-inline-start: 18px; line-height: 1.9; }
+code { background: #f3f4f6; padding: 1px 6px; border-radius: 6px; direction: ltr; display: inline-block; }
+kbd { background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 5px; padding: 0 5px; font-size: 11px; }
+footer { text-align: center; }
+@media (prefers-color-scheme: dark) {
+  body { background: #111827; color: #f9fafb; }
+  .card { background: #1f2937; border-color: #374151; }
+  input[type="url"], input[type="password"] { background: #111827; color: #f9fafb; border-color: #4b5563; }
+  button { background: #374151; color: #f9fafb; border-color: #4b5563; }
+  button.primary { background: #7d2ae8; }
+  code, kbd { background: #374151; }
+}

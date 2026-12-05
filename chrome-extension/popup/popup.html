@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <title>Arena → Canva Bridge</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img src="../icons/icon48.png" alt="" width="32" height="32" />
+      <div>
+        <h1>Arena → Canva</h1>
+        <p class="sub">جسر الالتقاط والإرسال إلى Canva</p>
+      </div>
+      <span id="health-dot" class="dot dot-unknown" title="حالة الجسر"></span>
+    </header>
+
+    <section class="card">
+      <label for="bridge-url">عنوان الجسر المحلي (Bridge URL)</label>
+      <input id="bridge-url" type="url" dir="ltr" placeholder="http://localhost:8787" />
+      <label for="bridge-token">رمز الجسر (اختياري — BRIDGE_TOKEN)</label>
+      <input id="bridge-token" type="password" dir="ltr" placeholder="اتركه فارغاً إن لم تعيّنه" />
+      <div class="row">
+        <button id="save-btn" class="primary">حفظ واختبار الاتصال</button>
+      </div>
+      <p id="health-text" class="muted">لم يُختبر الاتصال بعد.</p>
+    </section>
+
+    <section class="card">
+      <div class="row between">
+        <span>حمولات بانتظار الإرسال (قائمة الخلفية):</span>
+        <strong id="pending-count">—</strong>
+      </div>
+      <div class="row">
+        <button id="retry-btn">إعادة المحاولة الآن</button>
+        <button id="scan-btn" class="primary">مسح صفحة Arena وإرسال الكل</button>
+      </div>
+      <p id="action-text" class="muted"></p>
+    </section>
+
+    <section class="card steps">
+      <h2>كيف يعمل؟</h2>
+      <ol>
+        <li>شغّل الجسر محلياً: <code dir="ltr">npm run dev:bridge</code></li>
+        <li>افتح محادثة على arena.ai وستظهر لوحة «Arena → Canva» أسفل اليمين.</li>
+        <li>اضغط «مسح الصفحة» ثم «إرسال الكل» — أو حدّد نصاً واختر «إرسال النص المحدد» من قائمة الزر الأيمن.</li>
+        <li>افتح تطبيق «Arena → Canva» داخل محرر Canva وأدرج الحمولة بضغطة زر.</li>
+      </ol>
+      <p class="muted">
+        اختصارات: <kbd>Alt+Shift+C</kbd> للنص المحدد، <kbd>Alt+Shift+S</kbd> لمسح الصفحة وإرسال الكل.
+        عند انقطاع الجسر تُحفظ الحمولات في المتصفح وتُرسل تلقائياً عند عودته.
+      </p>
+    </section>
+
+    <footer class="muted">Arena ↔ Canva Bridge v1.0.0 — يعمل محلياً بالكامل على جهازك</footer>
+    <script src="popup.js"></script>
+  </body>
+</html>

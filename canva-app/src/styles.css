@@ -1,0 +1,42 @@
+/* أنماط خفيفة مكمّلة لـ App UI Kit (الأساسي يأتي من @canva/app-ui-kit/styles.css) */
+
+.app-shell {
+  padding: 16px;
+  direction: rtl;
+}
+
+.app-shell input,
+.app-shell textarea {
+  direction: ltr;
+  text-align: left;
+}
+
+.payload-table-wrap {
+  overflow-x: auto;
+}
+
+.payload-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+}
+
+.payload-table th,
+.payload-table td {
+  border: 1px solid #e5e7eb;
+  padding: 6px 8px;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.payload-table th {
+  background: #f3f4f6;
+  font-weight: 700;
+}
+
+.payload-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+}

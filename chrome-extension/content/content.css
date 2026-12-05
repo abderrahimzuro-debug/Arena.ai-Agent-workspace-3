@@ -1,0 +1,146 @@
+/* لوحة Arena → Canva العائمة داخل صفحات arena.ai */
+#arena-canva-panel {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 2147483647;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  font-size: 13px;
+  color: #111827;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(17, 24, 39, 0.25);
+  overflow: hidden;
+}
+
+#arena-canva-panel .ac-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, #7d2ae8, #00c4cc);
+  color: #fff;
+  font-weight: 700;
+}
+
+#arena-canva-panel .ac-icon-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: #fff;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+#arena-canva-panel .ac-body {
+  padding: 12px 14px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+#arena-canva-panel .ac-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+#arena-canva-panel .ac-actions button,
+#arena-canva-panel .ac-send-one {
+  background: #7d2ae8;
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+#arena-canva-panel .ac-actions button:disabled {
+  background: #d1d5db;
+  cursor: default;
+}
+
+#arena-canva-panel .ac-send-one {
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+
+#arena-canva-panel .ac-status {
+  background: #f3f4f6;
+  border-radius: 9px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  line-height: 1.6;
+}
+
+#arena-canva-panel .ac-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 4px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+#arena-canva-panel .ac-badge {
+  background: #ede9fe;
+  color: #5b21b6;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+#arena-canva-panel .ac-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#arena-canva-panel .ac-sent {
+  color: #059669;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+#arena-canva-panel .ac-error {
+  color: #dc2626;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+#arena-canva-panel .ac-empty,
+#arena-canva-panel .ac-hint {
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+#arena-canva-panel .ac-hint {
+  margin-top: 10px;
+  font-size: 11.5px;
+}
+
+@media (prefers-color-scheme: dark) {
+  #arena-canva-panel {
+    background: #1f2937;
+    color: #f9fafb;
+    border-color: #374151;
+  }
+  #arena-canva-panel .ac-status {
+    background: #111827;
+  }
+  #arena-canva-panel .ac-row {
+    border-bottom-color: #374151;
+  }
+  #arena-canva-panel .ac-badge {
+    background: #4c1d95;
+    color: #ede9fe;
+  }
+}
